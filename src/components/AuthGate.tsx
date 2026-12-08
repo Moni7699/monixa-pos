@@ -1,3 +1,4 @@
+import "./auth.css";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Login from "../pages/Login";
