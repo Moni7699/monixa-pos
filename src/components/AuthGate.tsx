@@ -1,6 +1,8 @@
+
 import "./auth.css";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+
 import Login from "../pages/Login";
 import { supabase } from "../lib/supabase";
 import { checkSession } from "../lib/session";
@@ -40,17 +42,23 @@ export default function AuthGate({ children }: AuthGateProps) {
   }, []);
 
   useEffect(() => {
-    verifySession();
+    void verifySession();
 
     if (!supabase) return;
 
     const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
-      verifySession();
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setAuthorized(false);
+        setLoading(false);
+        setError("");
+      }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+    };
   }, [verifySession]);
 
   if (loading) {
@@ -70,6 +78,7 @@ export default function AuthGate({ children }: AuthGateProps) {
             {error}
           </p>
         )}
+
         <Login onLoginSuccess={verifySession} />
       </>
     );
