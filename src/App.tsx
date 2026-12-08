@@ -9,11 +9,13 @@ import {
   Bell,
   LogOut,
   Menu,
-  Languages,
   ShoppingCart,
   Package,
   TrendingUp
 } from "lucide-react";
+
+import AuthGate from "./components/AuthGate";
+import { signOut } from "./lib/auth";
 
 type Language = "en" | "bn" | "hi";
 
@@ -32,7 +34,8 @@ const translations = {
     subscriptionsLabel: "Active Subscriptions",
     overview: "Business Overview",
     welcome: "Welcome to MONIXA",
-    admin: "Super Administrator"
+    admin: "Super Administrator",
+    logout: "Logout"
   },
   bn: {
     dashboard: "ড্যাশবোর্ড",
@@ -48,7 +51,8 @@ const translations = {
     subscriptionsLabel: "সক্রিয় সাবস্ক্রিপশন",
     overview: "ব্যবসার সারসংক্ষেপ",
     welcome: "MONIXA-তে স্বাগতম",
-    admin: "সুপার অ্যাডমিন"
+    admin: "সুপার অ্যাডমিন",
+    logout: "লগআউট"
   },
   hi: {
     dashboard: "डैशबोर्ड",
@@ -64,13 +68,17 @@ const translations = {
     subscriptionsLabel: "सक्रिय सदस्यता",
     overview: "व्यापार का विवरण",
     welcome: "MONIXA में आपका स्वागत है",
-    admin: "सुपर एडमिन"
+    admin: "सुपर एडमिन",
+    logout: "लॉग आउट"
   }
 };
 
-export default function App() {
+function Dashboard() {
   const [language, setLanguage] = useState<Language>("en");
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [logoutError, setLogoutError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+
   const t = translations[language];
 
   const menu = [
@@ -90,6 +98,23 @@ export default function App() {
     { label: t.subscriptionsLabel, value: "0", icon: CreditCard }
   ];
 
+  async function handleLogout() {
+    setLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      await signOut();
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error
+          ? error.message
+          : "Logout failed. Please try again."
+      );
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
   return (
     <div className="app-shell">
       <aside className={`sidebar ${sidebarOpen ? "" : "closed"}`}>
@@ -106,10 +131,12 @@ export default function App() {
         <nav>
           {menu.map((item, index) => {
             const Icon = item.icon;
+
             return (
               <button
                 className={`nav-item ${index === 0 ? "active" : ""}`}
                 key={item.label}
+                type="button"
               >
                 <Icon size={19} />
                 <span>{item.label}</span>
@@ -130,6 +157,7 @@ export default function App() {
             className="icon-button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
             aria-label="Toggle sidebar"
+            type="button"
           >
             <Menu size={21} />
           </button>
@@ -147,13 +175,34 @@ export default function App() {
               <option value="hi">हिन्दी</option>
             </select>
 
-            <button className="icon-button" aria-label="Notifications">
+            <button
+              className="icon-button"
+              aria-label="Notifications"
+              type="button"
+            >
               <Bell size={20} />
             </button>
 
             <div className="profile-avatar">M</div>
+
+            <button
+              className="icon-button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              aria-label={t.logout}
+              title={t.logout}
+              type="button"
+            >
+              <LogOut size={20} />
+            </button>
           </div>
         </header>
+
+        {logoutError && (
+          <p className="auth-message" role="alert">
+            {logoutError}
+          </p>
+        )}
 
         <section className="dashboard-content">
           <div className="welcome-section">
@@ -164,6 +213,7 @@ export default function App() {
                 Manage your retail business platform from one place.
               </p>
             </div>
+
             <div className="admin-chip">
               <span className="status-dot" />
               {t.admin}
@@ -175,6 +225,7 @@ export default function App() {
           <div className="stats-grid">
             {stats.map((stat) => {
               const Icon = stat.icon;
+
               return (
                 <div className="stat-card" key={stat.label}>
                   <div className="stat-top">
@@ -183,6 +234,7 @@ export default function App() {
                       <Icon size={20} />
                     </div>
                   </div>
+
                   <strong>{stat.value}</strong>
                   <small>Awaiting live database connection</small>
                 </div>
@@ -193,14 +245,13 @@ export default function App() {
           <div className="overview-panel">
             <div>
               <h2>MONIXA</h2>
-              <p>
-                Smart Retail. Simplified Business.
-              </p>
+              <p>Smart Retail. Simplified Business.</p>
               <span>
                 Your Super Admin workspace is ready for the next development
                 phase.
               </span>
             </div>
+
             <div className="overview-symbol">M</div>
           </div>
 
@@ -210,5 +261,13 @@ export default function App() {
         </section>
       </main>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthGate>
+      <Dashboard />
+    </AuthGate>
   );
 }
