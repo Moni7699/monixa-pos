@@ -1,0 +1,133 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at top left, #1c3150, transparent 45%),
+    #080f1c;
+  color: #f8fafc;
+  font-family: Arial, sans-serif;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 38px 32px;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 20px;
+  background: #111c2e;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.login-brand {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-brand h1 {
+  margin: 0;
+  color: #e8bd48;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.login-brand p {
+  margin: 6px 0 0;
+  color: #94a3b8;
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.login-card h2 {
+  margin: 0 0 8px;
+  font-size: 25px;
+}
+
+.login-subtitle {
+  margin-bottom: 28px;
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-card label {
+  margin-top: 8px;
+  color: #dbe4f0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  outline: none;
+  background: #0b1423;
+  color: #fff;
+  font-size: 14px;
+}
+
+.login-card input:focus {
+  border-color: #e8bd48;
+  box-shadow: 0 0 0 3px rgba(232, 189, 72, 0.12);
+}
+
+.login-card button {
+  margin-top: 16px;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #e8bd48;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-card button:hover {
+  background: #f3cf68;
+}
+
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-error {
+  padding: 12px;
+  border: 1px solid #7f1d1d;
+  border-radius: 8px;
+  background: #451a1a;
+  color: #fecaca;
+  font-size: 13px;
+}
+
+.login-footer {
+  margin-top: 30px;
+  color: #64748b;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .login-page {
+    padding: 16px;
+  }
+
+  .login-card {
+    padding: 30px 22px;
+  }
+}
