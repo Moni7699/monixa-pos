@@ -1,6 +1,7 @@
+
 import "./login.css";
 import { useState } from "react";
-import { signIn } from "../lib/auth";
+import { signIn, signOut } from "../lib/auth";
 import { isActiveSuperAdmin } from "../lib/profile";
 
 interface LoginProps {
@@ -18,8 +19,11 @@ export default function Login({ onLoginSuccess }: LoginProps) {
     setError("");
     setLoading(true);
 
+    let signedIn = false;
+
     try {
       await signIn(email.trim(), password);
+      signedIn = true;
 
       const allowed = await isActiveSuperAdmin();
 
@@ -29,6 +33,14 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
       onLoginSuccess();
     } catch (err) {
+      if (signedIn) {
+        try {
+          await signOut();
+        } catch {
+          // Preserve the original authentication error.
+        }
+      }
+
       setError(
         err instanceof Error
           ? err.message
@@ -48,28 +60,33 @@ export default function Login({ onLoginSuccess }: LoginProps) {
         </div>
 
         <h2>Super Admin Login</h2>
+
         <p className="login-subtitle">
           Sign in to manage your MONIXA platform.
         </p>
 
         <form onSubmit={handleLogin}>
           <label htmlFor="admin-email">Email Address</label>
+
           <input
             id="admin-email"
             type="email"
             placeholder="Enter your email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            autoComplete="username"
             required
           />
 
           <label htmlFor="admin-password">Password</label>
+
           <input
             id="admin-password"
             type="password"
             placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
             required
           />
 
