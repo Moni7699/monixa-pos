@@ -1,3 +1,4 @@
+
 import { supabase } from "./supabase";
 import { getMyProfile } from "./profile";
 
@@ -28,13 +29,17 @@ export async function checkSession() {
 
     const profile = await getMyProfile();
 
-    if (!profile || profile.status !== "active") {
+    const allowed =
+      profile?.role === "super_admin" &&
+      profile?.status === "active";
+
+    if (!allowed) {
       await supabase.auth.signOut();
 
       return {
         authenticated: false,
         profile: null,
-        error: "Account is inactive or profile not found.",
+        error: "Super Admin access denied.",
       };
     }
 
