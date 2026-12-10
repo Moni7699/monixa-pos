@@ -1,15 +1,14 @@
 
 import "./login.css";
 import { useState } from "react";
+
 import {
   signIn,
-  signOut,
-  requestPasswordReset
+  requestPasswordReset,
 } from "../lib/auth";
-import { isActiveSuperAdmin } from "../lib/profile";
 
 interface LoginProps {
-  onLoginSuccess: () => void;
+  onLoginSuccess: () => Promise<void> | void;
 }
 
 export default function Login({ onLoginSuccess }: LoginProps) {
@@ -20,34 +19,20 @@ export default function Login({ onLoginSuccess }: LoginProps) {
   const [message, setMessage] = useState("");
   const [forgotMode, setForgotMode] = useState(false);
 
-  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
+  async function handleLogin(
+    e: React.FormEvent<HTMLFormElement>
+  ) {
     e.preventDefault();
+
     setError("");
     setMessage("");
     setLoading(true);
 
-    let signedIn = false;
-
     try {
       await signIn(email.trim(), password);
-      signedIn = true;
 
-      const allowed = await isActiveSuperAdmin();
-
-      if (!allowed) {
-        throw new Error("Super Admin access denied.");
-      }
-
-      onLoginSuccess();
+      await onLoginSuccess();
     } catch (err) {
-      if (signedIn) {
-        try {
-          await signOut();
-        } catch {
-          // Preserve original error.
-        }
-      }
-
       setError(
         err instanceof Error
           ? err.message
@@ -62,12 +47,14 @@ export default function Login({ onLoginSuccess }: LoginProps) {
     e: React.FormEvent<HTMLFormElement>
   ) {
     e.preventDefault();
+
     setError("");
     setMessage("");
     setLoading(true);
 
     try {
-      await requestPasswordReset(email);
+      await requestPasswordReset(email.trim());
+
       setMessage(
         "If this email is registered, a password reset link has been sent. Please check your inbox."
       );
@@ -91,7 +78,9 @@ export default function Login({ onLoginSuccess }: LoginProps) {
         </div>
 
         <h2>
-          {forgotMode ? "Reset Password" : "Super Admin Login"}
+          {forgotMode
+            ? "Reset Password"
+            : "Super Admin Login"}
         </h2>
 
         <p className="login-subtitle">
@@ -102,7 +91,9 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
         {forgotMode ? (
           <form onSubmit={handleForgotPassword}>
-            <label htmlFor="admin-email">Email Address</label>
+            <label htmlFor="admin-email">
+              Email Address
+            </label>
 
             <input
               id="admin-email"
@@ -121,7 +112,13 @@ export default function Login({ onLoginSuccess }: LoginProps) {
             )}
 
             {message && (
-              <p role="status" style={{ color: "#16a34a", fontSize: "13px" }}>
+              <p
+                role="status"
+                style={{
+                  color: "#16a34a",
+                  fontSize: "13px",
+                }}
+              >
                 {message}
               </p>
             )}
@@ -141,7 +138,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                 marginTop: "12px",
                 background: "transparent",
                 color: "#e8bd48",
-                border: "1px solid #e8bd48"
+                border: "1px solid #e8bd48",
               }}
             >
               Back to Login
@@ -149,7 +146,9 @@ export default function Login({ onLoginSuccess }: LoginProps) {
           </form>
         ) : (
           <form onSubmit={handleLogin}>
-            <label htmlFor="admin-email">Email Address</label>
+            <label htmlFor="admin-email">
+              Email Address
+            </label>
 
             <input
               id="admin-email"
@@ -161,7 +160,9 @@ export default function Login({ onLoginSuccess }: LoginProps) {
               required
             />
 
-            <label htmlFor="admin-password">Password</label>
+            <label htmlFor="admin-password">
+              Password
+            </label>
 
             <input
               id="admin-password"
@@ -195,7 +196,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                 background: "transparent",
                 color: "#e8bd48",
                 border: "none",
-                cursor: "pointer"
+                cursor: "pointer",
               }}
             >
               Forgot Password?
