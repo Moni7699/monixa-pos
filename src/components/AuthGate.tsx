@@ -1,6 +1,12 @@
 
 import "./auth.css";
-import { useCallback, useEffect, useState } from "react";
+
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+
 import type { ReactNode } from "react";
 
 import Login from "../pages/Login";
@@ -11,7 +17,9 @@ interface AuthGateProps {
   children: ReactNode;
 }
 
-export default function AuthGate({ children }: AuthGateProps) {
+export default function AuthGate({
+  children,
+}: AuthGateProps) {
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
   const [error, setError] = useState("");
@@ -23,19 +31,16 @@ export default function AuthGate({ children }: AuthGateProps) {
     try {
       const result = await checkSession();
 
-      const allowed =
-        result.authenticated &&
-        result.profile?.role === "super_admin" &&
-        result.profile?.status === "active";
-
-      setAuthorized(Boolean(allowed));
-
-      if (result.error) {
-        setError(result.error);
-      }
-    } catch {
+      setAuthorized(result.authenticated);
+      setError(result.error || "");
+    } catch (err) {
       setAuthorized(false);
-      setError("Unable to verify your account.");
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to verify your account."
+      );
     } finally {
       setLoading(false);
     }
@@ -47,7 +52,7 @@ export default function AuthGate({ children }: AuthGateProps) {
     if (!supabase) return;
 
     const {
-      data: { subscription }
+      data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
         setAuthorized(false);
