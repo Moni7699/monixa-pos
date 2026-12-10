@@ -64,14 +64,26 @@ export async function checkSession(): Promise<SessionResult> {
       profile,
       error: null,
     };
-  } catch (err) {
+    } catch (err) {
+    console.error("MONIXA SESSION ERROR:", err);
+
+    let errorMessage = "Session verification failed.";
+
+    if (err instanceof Error) {
+      errorMessage = err.message;
+    } else if (
+      typeof err === "object" &&
+      err !== null &&
+      "message" in err &&
+      typeof err.message === "string"
+    ) {
+      errorMessage = err.message;
+    }
+
     return {
       authenticated: false,
       profile: null,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Session verification failed.",
+      error: errorMessage,
     };
   }
 }
