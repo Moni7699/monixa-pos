@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import AuthGate from "./components/AuthGate";
+import ResetPassword from "./pages/ResetPassword";
 import { signOut } from "./lib/auth";
 
 type Language = "en" | "bn" | "hi";
@@ -265,6 +266,12 @@ function Dashboard() {
 }
 
 export default function App() {
+  const currentPath = window.location.pathname.replace(/\/+$/, "");
+
+  if (currentPath === "/reset-password") {
+    return <ResetPassword />;
+  }
+
   return (
     <AuthGate>
       <Dashboard />
