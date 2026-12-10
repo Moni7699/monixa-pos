@@ -1,16 +1,27 @@
-import { supabase } from "./supabase";
-import { getCurrentUser } from "./auth";
 
-export async function getMyProfile() {
+import { supabase } from "./supabase";
+
+export interface AdminProfile {
+  id: string;
+  full_name: string | null;
+  email: string;
+  role: string;
+  status: string;
+}
+
+export async function getMyProfile(): Promise<AdminProfile | null> {
   if (!supabase) {
     throw new Error("Supabase is not configured.");
   }
 
-  const user = await getCurrentUser();
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
 
-  if (!user) {
-    return null;
-  }
+  if (userError) throw userError;
+
+  const user = userData.user;
+
+  if (!user) return null;
 
   const { data, error } = await supabase
     .from("profiles")
@@ -18,14 +29,12 @@ export async function getMyProfile() {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
 
-  return data;
+  return data as AdminProfile | null;
 }
 
-export async function isActiveSuperAdmin() {
+export async function isActiveSuperAdmin(): Promise<boolean> {
   const profile = await getMyProfile();
 
   return (
