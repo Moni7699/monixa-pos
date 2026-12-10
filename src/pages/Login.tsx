@@ -59,11 +59,14 @@ export default function Login({ onLoginSuccess }: LoginProps) {
         "If this email is registered, a password reset link has been sent. Please check your inbox."
       );
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to send reset email."
-      );
+  console.error("MONIXA LOGIN ERROR:", err);
+
+  setError(
+    err instanceof Error
+      ? `${err.name}: ${err.message}`
+      : String(err)
+  );
+}
     } finally {
       setLoading(false);
     }
